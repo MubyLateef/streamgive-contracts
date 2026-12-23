@@ -266,6 +266,24 @@ pub const VALID_CATEGORY_MASK: u32 = CATEGORY_HEALTH
     | CATEGORY_COMMUNITY
     | CATEGORY_RESEARCH;
 
+/// Named `reject_ngo` reason codes for the most common rejection reasons.
+///
+/// `reject_ngo`'s `reason_code` stays an opaque `u32`: the contract does not
+/// validate it against this list, and any other value a caller agrees on
+/// off-chain is equally valid. These four names just give the common cases a
+/// stable, documented value instead of every integrator inventing their own.
+///
+/// | Value | Constant                  | Meaning                          |
+/// |-------|----------------------------|----------------------------------|
+/// | 0     | `REJECT_REASON_INCOMPLETE` | Application is missing required information |
+/// | 1     | `REJECT_REASON_DUPLICATE`  | An entry for this organization already exists |
+/// | 2     | `REJECT_REASON_INELIGIBLE` | The organization does not meet eligibility criteria |
+/// | 3     | `REJECT_REASON_OTHER`      | Any other reason, detailed off-chain |
+pub const REJECT_REASON_INCOMPLETE: u32 = 0;
+pub const REJECT_REASON_DUPLICATE: u32 = 1;
+pub const REJECT_REASON_INELIGIBLE: u32 = 2;
+pub const REJECT_REASON_OTHER: u32 = 3;
+
 /// Event emitted when an NGO's country code is set or cleared.
 #[contractevent(topics = ["cntrycode"], data_format = "single-value")]
 #[allow(missing_docs)]
@@ -1483,9 +1501,12 @@ impl NgoRegistry {
     ///
     /// The entry, its position in the owners index, and the live counts are
     /// cleared exactly as in `remove_ngo`, so the owner can address the problem
-    /// and register again. The `reason_code` is an opaque, caller-defined
-    /// integer (for example, an off-chain enum agreed between the registry and
-    /// its clients); the contract keeps no record of it beyond the event.
+    /// and register again. The `reason_code` is an opaque `u32`; the contract
+    /// does not validate it and keeps no record of it beyond the event. Use
+    /// `REJECT_REASON_INCOMPLETE`, `REJECT_REASON_DUPLICATE`,
+    /// `REJECT_REASON_INELIGIBLE`, or `REJECT_REASON_OTHER` for the common
+    /// cases, or any other value agreed off-chain between the registry and
+    /// its clients.
     ///
     /// Returns `Error::NotRegistered` for an address with no entry. A verified
     /// NGO cannot be rejected â€” an approval is undone with `revoke_ngo` first â€”
@@ -1496,7 +1517,7 @@ impl NgoRegistry {
     ///
     /// ```rust,no_run
     /// # use soroban_sdk::{testutils::Address as _, Address, Env, String};
-    /// # use ngo_registry::{NgoRegistry, NgoRegistryArgs, NgoRegistryClient};
+    /// # use ngo_registry::{NgoRegistry, NgoRegistryArgs, NgoRegistryClient, REJECT_REASON_INCOMPLETE};
     /// # let env = Env::default();
     /// # env.mock_all_auths();
     /// # let admin = Address::generate(&env);
@@ -1505,8 +1526,7 @@ impl NgoRegistry {
     /// let applicant = Address::generate(&env);
     /// client.register(&applicant, &String::from_str(&env, "Unverified Charity"));
     ///
-    /// // 3 = "could not verify registration documents".
-    /// client.reject_ngo(&admin, &applicant, &3);
+    /// client.reject_ngo(&admin, &applicant, &REJECT_REASON_INCOMPLETE);
     /// assert!(client.try_get_ngo(&applicant).is_err());
     /// ```
     pub fn reject_ngo(

@@ -586,6 +586,25 @@ fn reject_ngo_removes_pending_entry_and_emits_event() {
 }
 
 #[test]
+fn named_reject_reason_constants_have_the_documented_values() {
+    assert_eq!(REJECT_REASON_INCOMPLETE, 0);
+    assert_eq!(REJECT_REASON_DUPLICATE, 1);
+    assert_eq!(REJECT_REASON_INELIGIBLE, 2);
+    assert_eq!(REJECT_REASON_OTHER, 3);
+}
+
+#[test]
+fn reject_ngo_accepts_a_named_reason_constant() {
+    let (env, client, admin) = setup();
+    let owner = Address::generate(&env);
+    client.register(&owner, &String::from_str(&env, "Named Reason NGO"));
+
+    client.reject_ngo(&admin, &owner, &REJECT_REASON_INELIGIBLE);
+
+    assert_eq!(client.try_get_ngo(&owner), Err(Ok(Error::NotRegistered)));
+}
+
+#[test]
 fn reject_ngo_publishes_distinct_reason_codes() {
     let (env, client, admin) = setup();
     let a = Address::generate(&env);
