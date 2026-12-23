@@ -886,6 +886,52 @@ fn get_ngo_reports_unverified_after_expiry() {
 }
 
 #[test]
+fn verified_until_is_none_without_a_period() {
+    let (env, client, admin) = setup();
+    let owner = Address::generate(&env);
+    client.register(&owner, &String::from_str(&env, "Red Cross"));
+    client.approve_ngo(&admin, &owner);
+
+    assert_eq!(client.verified_until(&owner), None);
+}
+
+#[test]
+fn verified_until_reports_a_future_expiry() {
+    let (env, client, admin) = setup();
+    env.ledger().with_mut(|l| l.timestamp = SAMPLE_TIMESTAMP);
+    client.set_verify_period(&500);
+    let owner = Address::generate(&env);
+    client.register(&owner, &String::from_str(&env, "Red Cross"));
+    client.approve_ngo(&admin, &owner);
+
+    assert_eq!(client.verified_until(&owner), Some(1_500));
+}
+
+#[test]
+fn verified_until_still_reports_a_past_expiry_after_it_lapses() {
+    let (env, client, admin) = setup();
+    client.set_verify_period(&VERIFY_PERIOD_SECONDS);
+    let owner = Address::generate(&env);
+    client.register(&owner, &String::from_str(&env, "Red Cross"));
+    client.approve_ngo(&admin, &owner);
+
+    env.ledger().with_mut(|l| l.timestamp = SAMPLE_TIMESTAMP);
+
+    // Unlike is_verified/get_ngo's `verified` flag, this keeps reporting the
+    // stored (now past) timestamp rather than collapsing to None.
+    assert!(!client.is_verified(&owner));
+    assert_eq!(client.verified_until(&owner), Some(VERIFY_PERIOD_SECONDS));
+}
+
+#[test]
+fn verified_until_is_none_for_an_unknown_owner() {
+    let (env, client, _admin) = setup();
+    let owner = Address::generate(&env);
+
+    assert_eq!(client.verified_until(&owner), None);
+}
+
+#[test]
 fn renew_ngo_revives_a_lapsed_verification_and_emits_event() {
     let (env, client, admin) = setup();
     client.set_verify_period(&VERIFY_PERIOD_SECONDS);

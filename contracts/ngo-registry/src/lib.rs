@@ -2227,6 +2227,35 @@ impl NgoRegistry {
             .unwrap_or(false)
     }
 
+    /// Returns the stored verification expiry for `owner`, without fetching
+    /// the whole entry. `None` means no entry, no verification period was
+    /// configured at approval time, or the NGO was never approved.
+    ///
+    /// Unlike `is_verified` and `get_ngo`, this reports the raw stored value:
+    /// an NGO whose verification has lapsed still returns `Some(past
+    /// timestamp)` here rather than `None`, so a caller can tell "never
+    /// expires" apart from "expired at this time" instead of both collapsing
+    /// to the same `None`. Use `is_verified` or `verification_status` to
+    /// check whether `owner` currently counts as verified.
+    ///
+    /// # Examples
+    ///
+    /// ```rust,no_run
+    /// # use soroban_sdk::{testutils::Address as _, Address, Env, String};
+    /// # use ngo_registry::{NgoRegistry, NgoRegistryArgs, NgoRegistryClient};
+    /// # let env = Env::default();
+    /// # env.mock_all_auths();
+    /// # let admin = Address::generate(&env);
+    /// # let contract_id = env.register(NgoRegistry, NgoRegistryArgs::__constructor(&admin));
+    /// # let client = NgoRegistryClient::new(&env, &contract_id);
+    /// let owner = Address::generate(&env);
+    /// client.register(&owner, &String::from_str(&env, "Example NGO"));
+    /// assert_eq!(client.verified_until(&owner), None);
+    /// ```
+    pub fn verified_until(env: Env, owner: Address) -> Option<u64> {
+        try_load_ngo(&env, &owner).and_then(|ngo| ngo.verified_until)
+    }
+
     /// Returns the detailed verification state of `owner`, distinguishing the
     /// five cases that `is_verified` collapses into a single `false`:
     /// `Unknown` (no entry), `Pending` (registered, not yet reviewed),

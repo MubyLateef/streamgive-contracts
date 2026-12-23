@@ -149,6 +149,7 @@ returns `NotRegistered`; boolean/list views return empty/false for absent data.
 | `is_name_available` | `name: String` / `bool` | none | — | — |
 | `owner_by_name` | `name: String` / `Option<Address>` | none | — | — |
 | `is_verified` | `owner: Address` / `bool` | none | — | — |
+| `verified_until` | `owner: Address` / `Option<u64>` (stored expiry, even if already past; `None` means no entry, no period configured, or never approved) | none | — | — |
 | `verification_status` | `owner: Address` / `VerificationStatus` | none | — | — |
 | `ngo_count` | none / `u64` | none | — | — |
 | `verified_count` | none / `u64` | none | — | — |
