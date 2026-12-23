@@ -77,6 +77,7 @@ abort the invocation.
 | `create_stream_with_memo` | above plus `memo: Bytes` / `Result<u64, Error>` | donor | above plus `MemoTooLong` | `created` |
 | `preview_stream` | `token: Address, deposit: i128, rate: i128` / `StreamPreview` | none | — (returns `error: Option<u32>` in `StreamPreview`) | — |
 | `set_memo` | `stream_id: u64, memo: Bytes` / `Result<(), Error>` | donor | `StreamNotFound`, `StreamCancelled`, `MemoTooLong` | `memoset` |
+| `max_memo_len` | none / `u32` (the cap enforced by `set_memo` and `create_stream_with_memo`) | none | — | — |
 | `pause_stream` | `stream_id: u64` / `Result<i128, Error>` | donor | `StreamNotFound`, `StreamAlreadyPaused`, `StreamCancelled`, `StreamDrained`, `StreamEmpty` | `streampause`, `drained` when applicable |
 | `resume_stream` | `stream_id: u64` / `Result<(), Error>` | donor | `StreamNotFound`, `StreamNotPaused`, `StreamCancelled` | `streamresume` |
 | `withdraw` | `stream_id: u64` / `Result<i128, Error>` | NGO / payout authorizer | `StreamNotFound`, `NothingToWithdraw`, `ContractPaused`, `StreamPaused` | `withdraw`, `drained` |
