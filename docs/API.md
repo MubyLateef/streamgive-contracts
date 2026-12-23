@@ -36,6 +36,7 @@ abort the invocation.
 | `depletion_time` | `stream_id: u64` / `Result<Option<u64>, Error>` | none | `StreamNotFound` | — |
 | `pending_payout` | `stream_id: u64` / `Result<(i128, i128), Error>` (net, fee) | none | `StreamNotFound` | — |
 | `pending_refund` | `stream_id: u64` / `Result<i128, Error>` | none | `StreamNotFound` | — |
+| `stream_summary` | `stream_id: u64` / `Result<StreamSummary, Error>` (`stream`, `pending_accrual`, `pending_payout`, `pending_fee`, `depletion_time` — the same figures `get_stream`/`pending_accrual`/`pending_payout`/`depletion_time` return individually, in one call) | none | `StreamNotFound` | — |
 | `bump_stream_ttl` | `stream_id: u64` / `Result<(), Error>` | none | `StreamNotFound` | — |
 | `pause` | none / `Result<(), Error>` | admin | `NotInitialized`, `AlreadyPaused`, `AdminRenounced` | `pause` |
 | `unpause` | none / `Result<(), Error>` | admin | `NotInitialized`, `AlreadyUnpaused`, `AdminRenounced` | `unpause` |
